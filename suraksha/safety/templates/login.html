@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Suraksha Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+        }
+        .login-box {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+        }
+        .title {
+            color: #0f2027;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .btn-login {
+            background-color: #0f2027;
+            color: white;
+            width: 100%;
+        }
+        .btn-login:hover {
+            background-color: #203a43;
+            color: white;
+        }
+        .btn-login:disabled {
+            background-color: #203a43;
+            color: white;
+            opacity: 0.9;
+        }
+        .btn-content {
+            align-items: center;
+            display: inline-flex;
+            gap: 8px;
+            justify-content: center;
+        }
+        .login-spinner {
+            display: none;
+            height: 18px;
+            width: 18px;
+        }
+        .is-loading .login-spinner {
+            display: inline-block;
+        }
+        .btn-home {
+            border: 1px solid #203a43;
+            color: #203a43;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .btn-home:hover {
+            background-color: #203a43;
+            color: white;
+        }
+        .form-control {
+            margin-bottom: 15px;
+        }
+        .password-wrap {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        .password-wrap .form-control {
+            margin-bottom: 0;
+            padding-right: 48px;
+        }
+        .toggle-password {
+            position: absolute;
+            top: 50%;
+            right: 8px;
+            transform: translateY(-50%);
+            border: 0;
+            background: transparent;
+            color: #203a43;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+        .toggle-password svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+        }
+        .toast-container {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 1080;
+        }
+        .toast {
+            overflow: hidden;
+            border: 0;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+        }
+        .toast-progress {
+            height: 4px;
+            background: rgba(255,255,255,0.85);
+            transform-origin: right;
+            animation: toastProgress 3.5s linear forwards;
+        }
+        @keyframes toastProgress {
+            from { transform: scaleX(1); }
+            to { transform: scaleX(0); }
+        }
+    </style>
+</head>
+<body>
+<div class="toast-container">
+    {% for message in messages %}
+        <div class="toast text-bg-{{ message.tags|default:'info' }}" role="alert" data-bs-delay="3500">
+            <div class="d-flex">
+                <div class="toast-body">{{ message }}</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-progress"></div>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="container d-flex justify-content-center align-items-center min-vh-100 px-3">
+    <div class="col-12 col-sm-8 col-md-5 col-lg-4 login-box">
+        <h4 class="title">&#128274; Login - Suraksha Panel</h4>
+
+        <form method="POST" id="loginForm">
+            {% csrf_token %}
+            <input type="text" name="username" class="form-control" placeholder="Enter Username" required>
+            <div class="password-wrap">
+                <input type="password" name="password" id="passwordInput" class="form-control" placeholder="Enter Password" required>
+                <button type="button" class="toggle-password" data-toggle-target="passwordInput" aria-label="Show password">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                        <circle cx="12" cy="12" r="3" stroke-width="2"></circle>
+                    </svg>
+                </button>
+            </div>
+            <button type="submit" class="btn btn-login" id="loginButton">
+                <span class="btn-content">
+                    <span class="spinner-border spinner-border-sm login-spinner" aria-hidden="true"></span>
+                    <span id="loginButtonText">Login</span>
+                </span>
+            </button>
+            <a href="{% url 'home' %}" class="btn btn-home">Go to Main Page</a>
+        </form>
+
+        <p class="text-center mt-3 mb-0">Don't have an account? <a href="{% url 'signup' %}">Signup</a></p>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.querySelectorAll(".toast").forEach(toastEl => {
+    new bootstrap.Toast(toastEl, { delay: 3500 }).show();
+});
+
+document.querySelectorAll(".toggle-password").forEach(button => {
+    button.addEventListener("click", () => {
+        const input = document.getElementById(button.dataset.toggleTarget);
+        const isHidden = input.type === "password";
+        input.type = isHidden ? "text" : "password";
+        button.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+    });
+});
+
+const loginForm = document.getElementById("loginForm");
+const loginButton = document.getElementById("loginButton");
+const loginButtonText = document.getElementById("loginButtonText");
+
+loginForm.addEventListener("submit", () => {
+    if (!loginForm.checkValidity()) {
+        return;
+    }
+
+    loginButton.disabled = true;
+    loginButton.classList.add("is-loading");
+    loginButtonText.textContent = "Logging in...";
+});
+</script>
+</body>
+</html>

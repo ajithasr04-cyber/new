@@ -1,0 +1,196 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Complaint Management - Suraksha Panel{% endblock %}
+{% block complaints_active %} active{% endblock %}
+{% block page_heading %}Complaint Management{% endblock %}
+{% block page_subtitle %}Review submitted complaints, evidence counts, urgency, and status.{% endblock %}
+
+{% block extra_style %}
+<style>
+    .status-pill {
+        border-radius: 999px;
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 5px 10px;
+    }
+    .status-Pending { background: #fff3cd; color: #6d5108; }
+    .status-Reviewing { background: #d9e9ff; color: #084298; }
+    .status-Resolved { background: #d9f0e2; color: #0f5132; }
+    .filter-bar {
+        align-items: end;
+        display: grid;
+        gap: 10px;
+        grid-template-columns: minmax(240px, 1.4fr) minmax(180px, 1fr) minmax(180px, 1fr) auto;
+        margin-bottom: 18px;
+    }
+    .filter-label {
+        color: var(--muted);
+        display: block;
+        font-size: 12px;
+        font-weight: 800;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+    }
+    .action-group {
+        align-items: center;
+        display: inline-flex;
+        gap: 8px;
+        justify-content: flex-end;
+        min-width: 150px;
+    }
+    .action-group form {
+        display: inline-flex;
+        margin: 0;
+    }
+    .action-group .btn {
+        align-items: center;
+        display: inline-flex;
+        justify-content: center;
+        min-height: 32px;
+        padding: 5px 8px;
+        min-width: 68px;
+    }
+    .is-hidden {
+        display: none;
+    }
+    @media (max-width: 980px) {
+        .filter-bar {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+    @media (max-width: 560px) {
+        .filter-bar {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <div class="panel-title">
+        <div>
+            <h2>Complaints</h2>
+            <p class="text-muted mb-0">Filter, open, and update complaint reports.</p>
+        </div>
+    </div>
+
+    <form class="filter-bar" id="complaint-filters">
+        <div>
+            <label class="filter-label" for="complaint-search">Search</label>
+            <input class="form-control" id="complaint-search" type="search" name="q" value="{{ search_query }}" placeholder="Subject, name, category, status">
+        </div>
+        <div>
+            <label class="filter-label" for="complaint-status">Status</label>
+            <select class="form-select" id="complaint-status" name="status">
+                <option value="">All statuses</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="filter-label" for="complaint-urgency">Urgency</label>
+            <select class="form-select" id="complaint-urgency" name="urgency">
+                <option value="">All urgency levels</option>
+                {% for urgency in urgency_choices %}
+                    <option value="{{ urgency }}" {% if urgency_filter == urgency %}selected{% endif %}>{{ urgency }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="button" id="complaint-filter-button">Filter</button>
+            <a class="btn btn-light" href="{% url 'complaint_management' %}">Reset</a>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Urgency</th>
+                    <th>Status</th>
+                    <th>Evidence</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for complaint in complaints %}
+                    <tr class="complaint-row"
+                        data-search="{{ complaint.subject }} {{ complaint.user.username }} {{ complaint.user.email }} {{ complaint.category }} {{ complaint.urgency }} {{ complaint.status }} {{ complaint.location }} {{ complaint.contact }} {{ complaint.details }}"
+                        data-status="{{ complaint.status|lower }}"
+                        data-urgency="{{ complaint.urgency|lower }}">
+                        <td>{{ complaint.subject }}</td>
+                        <td>{{ complaint.user.username }}</td>
+                        <td>{{ complaint.category }}</td>
+                        <td>{{ complaint.urgency }}</td>
+                        <td><span class="status-pill status-{{ complaint.status }}">{{ complaint.status }}</span></td>
+                        <td>{{ complaint.files.count }}</td>
+                        <td class="text-end">
+                            <div class="action-group">
+                                <a class="btn btn-sm btn-primary" href="{% url 'complaint_detail' complaint.id %}" title="Open complaint">Open</a>
+                                <form method="POST" action="{% url 'complaint_delete' complaint.id %}" onsubmit="return confirm('Delete this complaint?');">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete complaint">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No complaints found.</td></tr>
+                {% endfor %}
+                <tr id="complaint-no-results" class="is-hidden"><td colspan="7" class="text-center text-muted py-4">No complaints match these filters.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_script %}
+<script>
+const complaintSearch = document.getElementById("complaint-search");
+const complaintStatus = document.getElementById("complaint-status");
+const complaintUrgency = document.getElementById("complaint-urgency");
+const complaintRows = Array.from(document.querySelectorAll(".complaint-row"));
+const complaintNoResults = document.getElementById("complaint-no-results");
+const complaintFilters = document.getElementById("complaint-filters");
+
+function filterComplaints() {
+    const query = complaintSearch.value.trim().toLowerCase();
+    const status = complaintStatus.value.trim().toLowerCase();
+    const urgency = complaintUrgency.value.trim().toLowerCase();
+    let visibleCount = 0;
+
+    complaintRows.forEach(row => {
+        const matchesSearch = !query || row.dataset.search.toLowerCase().includes(query);
+        const matchesStatus = !status || row.dataset.status === status;
+        const matchesUrgency = !urgency || row.dataset.urgency === urgency;
+        const isVisible = matchesSearch && matchesStatus && matchesUrgency;
+
+        row.classList.toggle("is-hidden", !isVisible);
+        if (isVisible) {
+            visibleCount += 1;
+        }
+    });
+
+    if (complaintNoResults) {
+        complaintNoResults.classList.toggle("is-hidden", visibleCount !== 0);
+    }
+}
+
+[complaintSearch, complaintStatus, complaintUrgency].forEach(control => {
+    control.addEventListener("input", filterComplaints);
+    control.addEventListener("change", filterComplaints);
+});
+document.getElementById("complaint-filter-button").addEventListener("click", filterComplaints);
+complaintFilters.addEventListener("submit", event => {
+    event.preventDefault();
+    filterComplaints();
+});
+filterComplaints();
+</script>
+{% endblock %}

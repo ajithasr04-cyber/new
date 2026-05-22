@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technology Tools</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { min-height: 100vh; background: linear-gradient(to right, #14d5ff, #006eff); font-family: Arial, sans-serif; }
+        .page-box { max-width: 920px; margin: 42px auto; background: #07567a; color: white; padding: 34px; border-radius: 8px; text-align: center; }
+        .feature { background: white; color: #07567a; padding: 15px; border-radius: 8px; height: 100%; font-weight: 700; }
+        .feature small { display: block; color: #4c6b78; font-weight: 400; margin-top: 6px; }
+        #toolStatus { background: rgba(255,255,255,0.14); border-radius: 8px; padding: 14px; min-height: 52px; }
+    </style>
+</head>
+<body>
+<main class="container px-3">
+    <section class="page-box">
+        <h2>&#128161; Advanced Technology Features</h2>
+        <p>Prototype controls for safety tools a user may need quickly.</p>
+        <div class="row g-3 mt-1">
+            <div class="col-md-6 col-lg-4"><div class="feature">GPS Tracking<small>Capture and share current coordinates.</small></div></div>
+            <div class="col-md-6 col-lg-4"><div class="feature">Danger Prediction<small>Mark unsafe time, place, and repeated route risk.</small></div></div>
+            <div class="col-md-6 col-lg-4"><div class="feature">Auto Camera Capture<small>Prepare evidence when emergency is active.</small></div></div>
+            <div class="col-md-6 col-lg-4"><div class="feature">SMS / Email Alert<small>Send alert text to trusted contacts.</small></div></div>
+            <div class="col-md-6 col-lg-4"><div class="feature">Voice Activation<small>Say "help" to trigger safety response.</small></div></div>
+            <div class="col-md-6 col-lg-4"><div class="feature">Face Recognition<small>Flag known and unknown visitors.</small></div></div>
+        </div>
+        <div class="mt-4 d-flex gap-2 justify-content-center flex-wrap">
+            <button class="btn btn-light" onclick="setTool('Voice command is listening for the word help.')">Activate Voice Command</button>
+            <button class="btn btn-light" onclick="setTool('Facial recognition demo started.')">Start Facial Recognition</button>
+            <button class="btn btn-light" onclick="setTool('Trusted contact alert text is ready to send.')">Prepare Alert</button>
+        </div>
+        <p id="toolStatus" class="mt-4 mb-0">Choose a tool to see its current status.</p>
+        <div class="mt-4"><a href="{% url 'dashboard' %}" class="btn btn-outline-light">Back to Dashboard</a></div>
+    </section>
+</main>
+<script>
+function setTool(message) {
+    document.getElementById("toolStatus").textContent = message;
+}
+</script>
+</body>
+</html>

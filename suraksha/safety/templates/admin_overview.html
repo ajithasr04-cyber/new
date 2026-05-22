@@ -1,0 +1,225 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Admin Dashboard - Suraksha Panel{% endblock %}
+{% block overview_active %} active{% endblock %}
+{% block page_heading %}Admin Dashboard{% endblock %}
+{% block page_subtitle %}Monitor complaints and users from one place.{% endblock %}
+
+{% block extra_style %}
+<style>
+    .metric-card {
+        background: var(--surface);
+        border: 1px solid #f3a6b8;
+        border-left: 5px solid var(--accent);
+        border-radius: 8px;
+        box-shadow: 0 10px 26px rgba(217, 72, 98, 0.08);
+        min-height: 132px;
+        overflow: hidden;
+        padding: 18px;
+        position: relative;
+        transform: translateY(8px);
+        animation: metricRise 0.5s ease forwards;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .metric-card::before {
+        background: rgba(217, 72, 98, 0.08);
+        content: "";
+        height: 100%;
+        position: absolute;
+        right: -42px;
+        top: -38px;
+        transform: rotate(18deg);
+        width: 94px;
+    }
+    .metric-card:hover {
+        border-color: var(--accent);
+        box-shadow: 0 18px 38px rgba(217, 72, 98, 0.18);
+        transform: translateY(-4px);
+    }
+    .metric-card:hover .metric-icon {
+        background: var(--accent);
+        color: white;
+        transform: scale(1.06);
+    }
+    .metric-card.delay-1 { animation-delay: 0.08s; }
+    .metric-card.delay-2 { animation-delay: 0.16s; }
+    @keyframes metricRise {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    .metric-top {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+    }
+    .metric-icon {
+        align-items: center;
+        background: #edf6f5;
+        border-radius: 8px;
+        color: var(--accent);
+        display: flex;
+        font-weight: 800;
+        height: 40px;
+        justify-content: center;
+        transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        width: 40px;
+    }
+    .metric-label {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .metric-value {
+        display: block;
+        font-size: 34px;
+        font-weight: 800;
+        line-height: 1.1;
+        margin-top: 18px;
+    }
+    .module-card {
+        align-items: center;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--text);
+        display: flex;
+        gap: 14px;
+        min-height: 92px;
+        padding: 18px;
+        text-decoration: none;
+        transition: 0.18s ease;
+    }
+    .module-card:hover {
+        border-color: #9dccca;
+        box-shadow: 0 12px 28px rgba(18, 52, 59, 0.12);
+        color: var(--text);
+        transform: translateY(-2px);
+    }
+    .module-card strong {
+        display: block;
+        font-size: 16px;
+    }
+    .module-card span {
+        color: var(--muted);
+        display: block;
+        font-size: 13px;
+        margin-top: 3px;
+    }
+    .status-pill {
+        border-radius: 999px;
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 5px 10px;
+    }
+    .status-Pending { background: #fff3cd; color: #6d5108; }
+    .status-Reviewing { background: #d9e9ff; color: #084298; }
+    .status-Resolved { background: #d9f0e2; color: #0f5132; }
+    .summary-row {
+        align-items: center;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+    }
+    .summary-row:last-child { border-bottom: 0; }
+    .summary-row span { color: var(--muted); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-4">
+        <div class="metric-card">
+            <div class="metric-top"><span class="metric-label">Total Users</span><span class="metric-icon">U</span></div>
+            <strong class="metric-value">{{ total_users }}</strong>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="metric-card delay-1">
+            <div class="metric-top"><span class="metric-label">Active Users</span><span class="metric-icon">A</span></div>
+            <strong class="metric-value">{{ active_users }}</strong>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="metric-card delay-2">
+            <div class="metric-top"><span class="metric-label">Complaints</span><span class="metric-icon">C</span></div>
+            <strong class="metric-value">{{ total_complaints }}</strong>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <a class="module-card" href="{% url 'user_management' %}">
+            <span class="metric-icon">U</span>
+            <div><strong>User Management</strong><span>{{ staff_users }} admin account(s)</span></div>
+        </a>
+    </div>
+    <div class="col-md-6">
+        <a class="module-card" href="{% url 'complaint_management' %}">
+            <span class="metric-icon">C</span>
+            <div><strong>Complaint Management</strong><span>{{ pending_complaints }} complaint(s) pending</span></div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="panel">
+            <div class="panel-title">
+                <h2>Recent Complaints</h2>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'complaint_management' %}">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>User</th>
+                            <th>Urgency</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for complaint in recent_complaints %}
+                            <tr>
+                                <td>{{ complaint.subject }}</td>
+                                <td>{{ complaint.user.username }}</td>
+                                <td>{{ complaint.urgency }}</td>
+                                <td><span class="status-pill status-{{ complaint.status }}">{{ complaint.status }}</span></td>
+                                <td class="text-end"><a class="btn btn-sm btn-primary" href="{% url 'complaint_detail' complaint.id %}">Review</a></td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" class="text-center text-muted py-4">No complaints submitted yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="panel mb-4">
+            <div class="panel-title"><h2>Complaint Status</h2></div>
+            <div class="summary-row"><span>Pending</span><strong>{{ pending_complaints }}</strong></div>
+            <div class="summary-row"><span>Reviewing</span><strong>{{ reviewing_complaints }}</strong></div>
+            <div class="summary-row"><span>Resolved</span><strong>{{ resolved_complaints }}</strong></div>
+        </div>
+        <div class="panel">
+            <div class="panel-title"><h2>Top Categories</h2></div>
+            {% for row in category_rows %}
+                <div class="summary-row"><span>{{ row.category }}</span><strong>{{ row.total }}</strong></div>
+            {% empty %}
+                <div class="text-muted">No category data yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

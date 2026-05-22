@@ -1,0 +1,93 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Complaint Detail - Suraksha Panel{% endblock %}
+{% block complaints_active %} active{% endblock %}
+{% block page_heading %}Complaint Detail{% endblock %}
+{% block page_subtitle %}Submitted by {{ complaint.user.username }} on {{ complaint.created_at|date:"d M Y, h:i A" }}.{% endblock %}
+
+{% block extra_style %}
+<style>
+    .detail {
+        background: #f8f9fa;
+        border-radius: 8px;
+        height: 100%;
+        padding: 14px;
+    }
+    .label {
+        color: #777;
+        display: block;
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+    .value {
+        color: #222;
+        font-weight: 700;
+        word-break: break-word;
+    }
+    .status-update-form {
+        align-items: center;
+        display: inline-flex;
+        gap: 8px;
+        margin: 0;
+        max-width: 300px;
+    }
+    .status-update-form .form-select {
+        min-width: 150px;
+        width: 170px;
+    }
+    .status-update-form .btn {
+        min-width: 78px;
+    }
+    @media (max-width: 560px) {
+        .status-update-form {
+            max-width: 100%;
+            width: 100%;
+        }
+        .status-update-form .form-select {
+            flex: 1;
+            width: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <div class="panel-title">
+        <div>
+            <h2>{{ complaint.subject }}</h2>
+            <p class="text-muted mb-0">Update complaint status and inspect submitted details.</p>
+        </div>
+        <form class="status-update-form" method="POST">
+            {% csrf_token %}
+            <select class="form-select" name="status">
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if complaint.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-primary" type="submit">Update</button>
+        </form>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-4"><div class="detail"><span class="label">Category</span><span class="value">{{ complaint.category }}</span></div></div>
+        <div class="col-md-4"><div class="detail"><span class="label">Urgency</span><span class="value">{{ complaint.urgency }}</span></div></div>
+        <div class="col-md-4"><div class="detail"><span class="label">Contact</span><span class="value">{{ complaint.contact|default:"Not provided" }}</span></div></div>
+        <div class="col-12"><div class="detail"><span class="label">Location</span><span class="value">{{ complaint.location|default:"Not provided" }}</span></div></div>
+        <div class="col-12"><div class="detail"><span class="label">Details</span><span class="value">{{ complaint.details }}</span></div></div>
+        <div class="col-12"><div class="detail"><span class="label">Evidence Notes</span><span class="value">{{ complaint.evidence_details|default:"No notes added" }}</span></div></div>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+        <h5 class="mb-0">Evidence Files</h5>
+        <a class="btn btn-light" href="{% url 'complaint_management' %}">Back to Complaints</a>
+    </div>
+    <div class="list-group">
+        {% for evidence in complaint.files.all %}
+            <a class="list-group-item list-group-item-action" href="{{ evidence.file.url }}" target="_blank">{{ evidence.file.name }}</a>
+        {% empty %}
+            <div class="list-group-item text-muted">No files attached.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

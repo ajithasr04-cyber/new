@@ -1,0 +1,75 @@
+{% extends "admin_base.html" %}
+
+{% block title %}View User - Suraksha Panel{% endblock %}
+{% block users_active %} active{% endblock %}
+{% block page_heading %}View User{% endblock %}
+{% block page_subtitle %}Account and safety profile details for {{ managed_user.username }}.{% endblock %}
+
+{% block extra_style %}
+<style>
+    .detail {
+        background: #f8f9fa;
+        border-radius: 8px;
+        height: 100%;
+        padding: 14px;
+    }
+    .label {
+        color: #777;
+        display: block;
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+    .value {
+        color: #222;
+        font-weight: 700;
+        word-break: break-word;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="panel mb-4">
+    <div class="panel-title">
+        <div>
+            <h2>{{ managed_user.username }}</h2>
+            <p class="text-muted mb-0">{% if managed_user.is_staff %}Administrator{% else %}User account{% endif %}</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'user_management' %}" class="btn btn-light">Back to Users</a>
+            <a href="{% url 'user_update' managed_user.id %}" class="btn btn-primary">Edit User</a>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4"><div class="detail"><span class="label">Username</span><span class="value">{{ managed_user.username }}</span></div></div>
+        <div class="col-md-4"><div class="detail"><span class="label">Email</span><span class="value">{{ managed_user.email|default:"Not added" }}</span></div></div>
+        <div class="col-md-4"><div class="detail"><span class="label">Status</span><span class="value">{% if managed_user.is_active %}Active{% else %}Inactive{% endif %}</span></div></div>
+        <div class="col-md-4"><div class="detail"><span class="label">Role</span><span class="value">{% if managed_user.is_staff %}Admin{% else %}User{% endif %}</span></div></div>
+        <div class="col-md-4"><div class="detail"><span class="label">Joined</span><span class="value">{{ managed_user.date_joined|date:"d M Y, h:i A" }}</span></div></div>
+        <div class="col-md-4"><div class="detail"><span class="label">Last Login</span><span class="value">{{ managed_user.last_login|date:"d M Y, h:i A"|default:"Never" }}</span></div></div>
+    </div>
+</div>
+
+<div class="panel mb-4">
+    <div class="panel-title">
+        <div>
+            <h2>Safety Profile</h2>
+            <p class="text-muted mb-0">Registered location and emergency contact details.</p>
+        </div>
+    </div>
+    {% if profile %}
+        <div class="row g-3">
+            <div class="col-12"><div class="detail"><span class="label">Address</span><span class="value">{{ profile.address }}</span></div></div>
+            <div class="col-md-4"><div class="detail"><span class="label">District</span><span class="value">{{ profile.district }}</span></div></div>
+            <div class="col-md-4"><div class="detail"><span class="label">State</span><span class="value">{{ profile.state }}</span></div></div>
+            <div class="col-md-4"><div class="detail"><span class="label">Country</span><span class="value">{{ profile.country }}</span></div></div>
+            <div class="col-md-4"><div class="detail"><span class="label">Pincode</span><span class="value">{{ profile.pincode }}</span></div></div>
+            <div class="col-md-4"><div class="detail"><span class="label">Contact 1</span><span class="value">{{ profile.contact_person_1|default:"Not added" }}</span></div></div>
+            <div class="col-md-4"><div class="detail"><span class="label">Contact 2</span><span class="value">{{ profile.contact_person_2|default:"Not added" }}</span></div></div>
+            <div class="col-md-4"><div class="detail"><span class="label">Police Number</span><span class="value">{{ profile.nearby_police_number }}</span></div></div>
+        </div>
+    {% else %}
+        <div class="alert alert-warning mb-0">No safety profile has been created for this user.</div>
+    {% endif %}
+</div>
+{% endblock %}

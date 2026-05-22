@@ -1,0 +1,48 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Safety Profiles - Suraksha Panel{% endblock %}
+{% block profiles_active %} active{% endblock %}
+{% block page_heading %}Safety Profiles{% endblock %}
+{% block page_subtitle %}Registered addresses, emergency contacts, and nearby police numbers.{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <div class="panel-title">
+        <div>
+            <h2>Safety Profiles</h2>
+            <p class="text-muted mb-0">Profile records connected to user accounts.</p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>District</th>
+                    <th>State</th>
+                    <th>Contact 1</th>
+                    <th>Contact 2</th>
+                    <th>Police</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for profile in profiles %}
+                    <tr>
+                        <td>{{ profile.user.username }}</td>
+                        <td>{{ profile.district }}</td>
+                        <td>{{ profile.state }}</td>
+                        <td>{{ profile.contact_person_1|default:"-" }}</td>
+                        <td>{{ profile.contact_person_2|default:"-" }}</td>
+                        <td>{{ profile.nearby_police_number }}</td>
+                        <td class="text-end"><a class="btn btn-sm btn-primary" href="{% url 'user_update' profile.user.id %}">Edit User</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No safety profiles found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

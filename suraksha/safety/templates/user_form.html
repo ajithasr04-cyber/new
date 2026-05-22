@@ -1,0 +1,57 @@
+{% extends "admin_base.html" %}
+
+{% block title %}{{ mode }} User - Suraksha Panel{% endblock %}
+{% block users_active %} active{% endblock %}
+{% block page_heading %}{{ mode }} User{% endblock %}
+{% block page_subtitle %}Update account details, role, status, and emergency profile information.{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <div class="panel-title">
+        <div>
+            <h2>{{ mode }} User</h2>
+            <p class="text-muted mb-0">Keep account and safety profile details accurate.</p>
+        </div>
+        <a href="{% url 'user_management' %}" class="btn btn-light">Back to Users</a>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="section-title">Account Details</div>
+        <div class="row">
+            <div class="col-md-6"><input class="form-control mb-3" name="username" placeholder="Username" value="{{ managed_user.username|default:'' }}" required></div>
+            <div class="col-md-6"><input class="form-control mb-3" name="email" type="email" placeholder="Email" value="{{ managed_user.email|default:'' }}"></div>
+            <div class="col-md-6"><input class="form-control mb-3" name="password" type="password" placeholder="{% if managed_user %}New password optional{% else %}Password{% endif %}" {% if not managed_user %}required{% endif %}></div>
+            <div class="col-md-3">
+                <div class="form-check mt-2">
+                    <input class="form-check-input" type="checkbox" name="is_staff" id="isStaff" {% if managed_user.is_staff %}checked{% endif %}>
+                    <label class="form-check-label" for="isStaff">Admin</label>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-check mt-2">
+                    <input class="form-check-input" type="checkbox" name="is_active" id="isActive" {% if not managed_user or managed_user.is_active %}checked{% endif %}>
+                    <label class="form-check-label" for="isActive">Active</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">Safety Profile</div>
+        <textarea class="form-control mb-3" name="address" placeholder="Address" required>{{ profile.address|default:'' }}</textarea>
+        <div class="row">
+            <div class="col-md-6"><input class="form-control mb-3" name="district" placeholder="District" value="{{ profile.district|default:'' }}" required></div>
+            <div class="col-md-6"><input class="form-control mb-3" name="state" placeholder="State" value="{{ profile.state|default:'' }}" required></div>
+            <div class="col-md-6"><input class="form-control mb-3" name="country" placeholder="Country" value="{{ profile.country|default:'India' }}" required></div>
+            <div class="col-md-6"><input class="form-control mb-3" name="pincode" placeholder="Pincode" value="{{ profile.pincode|default:'' }}" required></div>
+            <div class="col-md-4"><input class="form-control mb-3" name="contact_person_1" placeholder="Contact Person 1" value="{{ profile.contact_person_1|default:'' }}"></div>
+            <div class="col-md-4"><input class="form-control mb-3" name="contact_person_2" placeholder="Contact Person 2" value="{{ profile.contact_person_2|default:'' }}"></div>
+            <div class="col-md-4"><input class="form-control mb-3" name="nearby_police_number" placeholder="Police Number" value="{{ profile.nearby_police_number|default:'112' }}"></div>
+        </div>
+
+        <div class="d-flex gap-2 justify-content-end flex-wrap">
+            <a href="{% url 'user_management' %}" class="btn btn-light">Cancel</a>
+            <button class="btn btn-success" type="submit">{{ mode }} User</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
